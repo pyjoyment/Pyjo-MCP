@@ -117,7 +117,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: 3.15.2
+          python-version: 3.15.3
           allow-prereleases: true
 
       - name: Set up uv
@@ -191,7 +191,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: 3.15.2
+          python-version: 3.15.3
           allow-prereleases: true
 
       - name: Download the reports of the tests
