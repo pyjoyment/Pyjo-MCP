@@ -89,7 +89,7 @@ jobs:
           include_skipped: false
 
       # The JUnit XML for the summary of the summaries of all the jobs, which
-      # the job report makes
+      # the job Tests makes
       - name: Upload the report of the tests
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -162,17 +162,19 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The summary of the summaries of the jobs of the tests, from the JUnit XML
-  # that they upload, as the summary of this job and as a comment of the pull
-  # request, which each run edits, as in Pyjoyment, with the script of its
-  # checkout of main, which needs Pyjo.DOM. A pull request of a fork has a
-  # token that cannot comment.
-  report:
-    name: report
+  # The one check that the ruleset of main requires, whatever the matrix has,
+  # as in Pyjoyment: it fails when a job failed or was cancelled, so a new
+  # version of Python needs no change of the ruleset. Before that, it makes the
+  # summary of the summaries of the jobs of the tests, from the JUnit XML that
+  # they upload, as the summary of this job and as a comment of the pull
+  # request, which each run edits, with the script of the checkout of main of
+  # Pyjoyment, which needs Pyjo.DOM.
+  tests:
+    name: Tests
     needs:
       - prove
       - sdk
-    if: ${{ !cancelled() }}
+    if: always()
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
     permissions:
@@ -212,7 +214,9 @@ jobs:
           python Pyjoyment/.github/scripts/test-report.py reports jobs.tsv > report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
 
-      # The comment that starts with the marker of the report, edited, or a new one
+      # The comment that starts with the marker of the report, its first line,
+      # edited, or a new one. A pull request of a fork has a token that cannot
+      # comment.
       - name: Comment on the pull request
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name ==
           github.repository }}
@@ -221,27 +225,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |-
-          id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --jq '.[] | select(.body | startswith("<!-- pyjo-prove-report -->")) | .id' | head -n 1)"
+          MARKER="$(head -n 1 report.md)"
+          export MARKER
+          id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --jq '.[] | select(.body | startswith(env.MARKER)) | .id' | head -n 1)"
           if [ -n "$id" ]; then
             gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@report.md > /dev/null
           else
             gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@report.md > /dev/null
           fi
 
-  # The one check that the ruleset of main requires, whatever the matrix has,
-  # as in Pyjoyment: it fails when a job failed or was cancelled, so a new
-  # version of Python needs no change of the ruleset.
-  tests:
-    name: Tests
-    needs:
-      - prove
-      - sdk
-    if: always()
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 5
-
-    steps:
+      # Also when a step of the report failed, or the run was cancelled
       - name: Check the results of the jobs
+        if: always()
         shell: bash
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
