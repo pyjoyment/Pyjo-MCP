@@ -32,6 +32,12 @@
   },
   "packageRules": [
     {
+      "description": "Pyjoyment and the Pyjo-* distributions are of the same organization, so their bumps are not held by minimumReleaseAge. They are matched by name, as some of them have no URL of the source on PyPI.",
+      "matchDatasources": ["pypi"],
+      "matchPackageNames": ["/^pyjo(yment)?([-_.].+)?$/i"],
+      "minimumReleaseAge": "0 days"
+    },
+    {
       "description": "requires-python of pyproject.toml is the lowest Python that the distribution supports, on purpose, not the Python of mise.toml, so rangeStrategy bump must not raise it.",
       "matchManagers": ["pep621"],
       "matchDepTypes": ["requires-python"],
