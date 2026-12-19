@@ -44,11 +44,12 @@
       "enabled": false
     },
     {
-      "description": "uv of mise.toml, the uv of the workflows, which setup-uv installs, and the action setup-uv itself are the releases of astral-sh, in one pull request, titled as the one of mise.toml.",
+      "description": "uv of mise.toml, the uv of the workflows, which setup-uv installs, and the action setup-uv itself are the releases of astral-sh, in one pull request, titled as the one of mise.toml, with the version of uv: Renovate drops the version from the title of a group of several versions, so the suffix gives it when setup-uv is in the group.",
       "matchPackageNames": ["astral-sh/uv", "astral-sh/setup-uv"],
       "groupName": "uv",
       "group": {
-        "commitMessageTopic": "dependency uv"
+        "commitMessageTopic": "dependency uv",
+        "commitMessageSuffix": "{{#each upgrades}}{{#if (equals depName 'astral-sh/setup-uv')}}{{#each @root.upgrades}}{{#if (equals depName 'uv')}}to v{{{newVersion}}}{{/if}}{{/each}}{{/if}}{{/each}}"
       }
     }
   ],
