@@ -119,12 +119,13 @@ not allow is left out of the result of `list_tools`, as the specification
 requires of a client, with the event `invalid_tool`, which tells why.
 
 `build_tx` subscribes the event `sse` of the content of the response, as
-`Pyjo.Content` parses the events of a stream with a `Content-Length` or one
-that the connection ends, and takes them from the body, so the response of
-JSON-RPC among them is kept by the transaction, in a weak dictionary, until
-the response is read. A chunked stream, as a server of a framework that
-streams its response writes, is not parsed by `Pyjo.Content`: its events stay
-in the body, which the client parses at the end. Every other message of the
+`Pyjo.Content` parses the events of a stream and takes them from the body, so
+the response of JSON-RPC among them is kept by the transaction, in a weak
+dictionary, until the response is read. A stream whose `Content-Type` has
+parameters, as `text/event-stream; charset=utf-8` of Starlette, which the
+servers of the SDK of MCP for Python answer with, is not parsed by
+`Pyjo.Content`, which compares the whole header: its events stay in the body,
+which the client parses at the end. Every other message of the
 stream is the event `notification`.
 
 The transport stdio of the client is its `command`, which `Pyjo.IOLoop.ChildProcess`
@@ -144,8 +145,10 @@ process without a subscriber, as the specification lets a server log there.
 then `SIGTERM` and `SIGKILL` after `shutdown_timeout`. The blocking methods
 wait for their promises with the event loop, as the child process belongs to
 the reactor of the singleton, so they fail in an event loop that runs
-already, unlike the ones of Streamable HTTP, whose user agent blocks with an
-event loop of its own.
+already. So do the ones of Streamable HTTP, whose user agent blocks with an
+event loop of its own, on a reactor whose event loops do not nest, as
+`Pyjo.Reactor.Asyncio`, the default one: in an event loop that runs, the
+methods with a promise are called.
 
 A promise of a method of the client is cancellable with `cancel` of
 `Pyjo.Promise`, as the one of a coroutine that awaits it: the connection of

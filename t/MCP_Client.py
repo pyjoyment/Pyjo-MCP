@@ -474,8 +474,9 @@ with subtest('Notifications'):
 
 
 # Servers that answer with a stream of events, a notification of their own before the response, as Streamable HTTP
-# allows, with a Content-Length, whose events the user agent parses, or chunked, whose events stay in the body
-def streamer(chunked):
+# allows, with a Content-Length or chunked, whose events the user agent parses, or with a Content-Type with parameters,
+# as the one of Starlette, whose events stay in the body
+def streamer(chunked, content_type='text/event-stream'):
     def events(c):
         def respond(response):
             notification = {'jsonrpc': '2.0', 'method': 'notifications/progress', 'params': {'progress': 1}}
@@ -484,7 +485,7 @@ def streamer(chunked):
                 Pyjo.SSE.build_event({'text': Pyjo.JSON.to_json(m)}) for m in (notification, other, response)
             )
             data += Pyjo.SSE.build_event({'text': 'not JSON'})
-            c.res.headers.content_type = 'text/event-stream'
+            c.res.headers.content_type = content_type
             if chunked:
                 c.write_chunk(data).write_chunk(b'')
             else:
@@ -497,8 +498,12 @@ def streamer(chunked):
 
 
 with subtest('Streams of events'):
-    for name, chunked in (('Content-Length', False), ('chunked', True)):
-        c = client(streamer(chunked))
+    for name, chunked, content_type in (
+        ('Content-Length', False, 'text/event-stream'),
+        ('chunked', True, 'text/event-stream'),
+        ('charset', True, 'text/event-stream; charset=utf-8'),
+    ):
+        c = client(streamer(chunked, content_type))
         notifications = []
         c.on('notification', lambda client, message, notifications=notifications: notifications.append(message))
         result = c.call_tool('greet', {'name': 'Pyjo'})
