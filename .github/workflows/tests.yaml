@@ -50,9 +50,9 @@ jobs:
           allow-prereleases: true
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.2
         with:
-          version: 0.13.6 # datasource=github-releases depName=astral-sh/uv
+          version: 0.14.0 # datasource=github-releases depName=astral-sh/uv
 
       - name: Install
         working-directory: Pyjo-MCP
@@ -121,9 +121,9 @@ jobs:
           allow-prereleases: true
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.2
         with:
-          version: 0.13.6 # datasource=github-releases depName=astral-sh/uv
+          version: 0.14.0 # datasource=github-releases depName=astral-sh/uv
 
       - name: Install
         working-directory: Pyjo-MCP
