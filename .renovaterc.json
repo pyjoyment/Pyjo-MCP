@@ -49,7 +49,7 @@
       "groupName": "uv",
       "group": {
         "commitMessageTopic": "dependency uv",
-        "commitMessageSuffix": "{{#each upgrades}}{{#if (equals depName 'astral-sh/setup-uv')}}{{#each @root.upgrades}}{{#if (equals depName 'uv')}}to v{{{newVersion}}}{{/if}}{{/each}}{{/if}}{{/each}}"
+        "commitMessageSuffix": "{{#if (includes (lookupArray upgrades 'depName') 'astral-sh/setup-uv')}}{{#each upgrades}}{{#if (equals depName 'uv')}}to v{{{newVersion}}}{{/if}}{{/each}}{{/if}}"
       }
     }
   ],
