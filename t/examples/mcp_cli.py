@@ -70,13 +70,14 @@ sql.routes.any('/mcp').to(cb=server.to_action())
 
 
 # Servers that answer with a stream of events, a notification of their own before the response, as Streamable HTTP
-# allows, with a Content-Length, whose events the user agent parses, or chunked, whose events stay in the body
-def streamer(chunked):
+# allows, with a Content-Length or chunked, whose events the user agent parses, or with a Content-Type with parameters,
+# as the one of Starlette, whose events stay in the body
+def streamer(chunked, content_type='text/event-stream'):
     def events(c):
         def respond(response):
             notification = {'jsonrpc': '2.0', 'method': 'notifications/message', 'params': {'level': 'info'}}
             data = b''.join(Pyjo.SSE.build_event({'text': Pyjo.JSON.to_json(m)}) for m in (notification, response))
-            c.res.headers.content_type = 'text/event-stream'
+            c.res.headers.content_type = content_type
             if chunked:
                 c.write_chunk(data).write_chunk(b'')
             else:
@@ -93,6 +94,7 @@ def streamer(chunked):
 
 stream = streamer(chunked=False)
 chunked = streamer(chunked=True)
+charset = streamer(chunked=True, content_type='text/event-stream; charset=utf-8')
 
 with subtest('Commands'):
     code, out, err = run(calculator)
@@ -158,6 +160,8 @@ with subtest('Text'):
     is_deeply_ok((code, out, err), (0, 'eu: SELECT 1 None []\n', ''), 'response in a stream of events')
     code, out, err = run(chunked, 'execute-sql', '-r', 'eu', '-q', 'SELECT 1')
     is_deeply_ok((code, out, err), (0, 'eu: SELECT 1 None []\n', ''), 'response in a chunked stream of events')
+    code, out, err = run(charset, 'execute-sql', '-r', 'eu', '-q', 'SELECT 1')
+    is_deeply_ok((code, out, err), (0, 'eu: SELECT 1 None []\n', ''), 'response in a stream of events with a charset')
 
 with subtest('JSON'):
     code, out, err = run(calculator, '-f', 'json', 'divide', '-a', '7', '-b', '2')

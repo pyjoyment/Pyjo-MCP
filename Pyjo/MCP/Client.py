@@ -806,9 +806,12 @@ class Pyjo_MCP_Client(Pyjo.EventEmitter.object):
             response = client.send_request(client.build_request('tools/list'))
             print(response['result']['tools'])
 
-        Over the transport stdio, the blocking methods wait for their responses
-        with the event loop, so they cannot be called in an event loop that
-        runs already, where the methods with a promise can.
+        The blocking methods cannot be called in an event loop that runs
+        already, where the methods with a promise can: over the transport
+        stdio, they wait for their responses with the event loop, and over
+        Streamable HTTP, a blocking request of the user agent fails there on a
+        reactor whose event loops do not nest, as :mod:`Pyjo.Reactor.Asyncio`,
+        the default one.
         """
         if self.command is not None:
             return _wait(self.send_request_p(request))
@@ -936,7 +939,8 @@ class Pyjo_MCP_Client(Pyjo.EventEmitter.object):
         if res.code == 202:
             return None
 
-        # The events that stay in the body of a chunked stream, which the parser of the content does not parse
+        # The events that stay in the body of a stream whose Content-Type has parameters, which the parser of the content
+        # does not parse
         if (res.headers.content_type or '').startswith('text/event-stream'):
             buffer = bytearray(res.body)
             while (event := Pyjo.SSE.parse_event(buffer)) is not None:
