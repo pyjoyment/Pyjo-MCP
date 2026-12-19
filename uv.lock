@@ -831,11 +831,11 @@ sdk = [{ name = "mcp", specifier = ">=2.3.0" }]
 
 [[package]]
 name = "pyjoyment"
-version = "0.4.0"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/2e/25/9e25b9eecd0be4cb4cc9b80e907082dc66a74136e67ce004aa2cba94955b/pyjoyment-0.4.0.tar.gz", hash = "sha256:e3cfb47dab0bdb1507e925eba478695609a56c110205be17c32e027a40457a29", size = 2162685, upload-time = "2026-11-17T20:02:03.649Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/89/84/c3baf13678e51b2dce790800cf75fe81ff0808933f60cd51451245b98d33/pyjoyment-0.6.0.tar.gz", hash = "sha256:c0938bd342fc8465bf33fd6686bdbe529433c4a4b243273243a725d03765dacf", size = 2197657, upload-time = "2026-12-19T00:30:23.233Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/64/fe/10aa5d95477022319b5226c641347ead49b20b9fd35b093932ceb0a78eb8/pyjoyment-0.4.0-py3-none-any.whl", hash = "sha256:451c819d888f920c56aa4ce39f1b17d83fb2bd79fb1f16a76f8878e77981237b", size = 1293412, upload-time = "2026-11-17T20:02:01.792Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/0e/3f73c452a083481b1bfff2e4132aef79f355d20975124e3d6e519c1b4b6a/pyjoyment-0.6.0-py3-none-any.whl", hash = "sha256:82c3eb010138927121cea342bc3e5ed93f0059c712ab19c83d1156ccabb85d83", size = 1313081, upload-time = "2026-12-19T00:30:21.415Z" },
 ]
 
 [[package]]
