@@ -457,10 +457,12 @@ milestone says what the diff and the notes of the release have. A pull
 request that a maintainer or an agent opens gets the milestone of the next
 release when it is opened, as `gh pr create --milestone 0.2.1`, and so does
 the issue that it closes, as the change is then on its way into that
-release. An issue alone waits for its triage without a milestone, and so
-does a pull request of Renovate or of a workflow, as Automated version,
-which none of them gives one. After a release, its milestone is closed, and
-the milestone of the next release is named after the version of
+release. A pull request of Renovate, which gives none, gets the milestone of
+the next release when it is merged, as an update of a dependency goes into
+that release too. An issue alone waits for its triage without a milestone, and
+so does a pull request of a workflow, as Automated version, whose change is
+the version or the tools of the repository. After a release, its milestone
+is closed, and the milestone of the next release is named after the version of
 `pyproject.toml` without its pre-release, as `0.2.1` of `0.2.1.dev1`, or the
 next patch release while the version is still the one released, and is
 renamed when a bump changes it.
