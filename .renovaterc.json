@@ -42,6 +42,14 @@
       "matchManagers": ["pep621"],
       "matchDepTypes": ["requires-python"],
       "enabled": false
+    },
+    {
+      "description": "uv of mise.toml, the uv of the workflows, which setup-uv installs, and the action setup-uv itself are the releases of astral-sh, in one pull request, titled as the one of mise.toml.",
+      "matchPackageNames": ["astral-sh/uv", "astral-sh/setup-uv"],
+      "groupName": "uv",
+      "group": {
+        "commitMessageTopic": "dependency uv"
+      }
     }
   ],
   "customManagers": [
