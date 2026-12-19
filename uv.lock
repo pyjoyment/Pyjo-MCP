@@ -832,7 +832,7 @@ sdk = [{ name = "mcp", specifier = ">=2.3.0" }]
 [[package]]
 name = "pyjoyment"
 version = "0.6.1.dev1"
-source = { git = "https://github.com/pyjoyment/Pyjoyment?branch=main#7e78915cee21455f6387347687c9cfa3a7b103cc" }
+source = { git = "https://github.com/pyjoyment/Pyjoyment?branch=main#6c932d5e876a715323ea6c88a000066c4cf808cd" }
 
 [[package]]
 name = "pyjwt"
