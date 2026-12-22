@@ -340,14 +340,18 @@ mise exec -- uv run --group sdk --with-editable ../Pyjoyment python -m Pyjo.Prov
 
 ## Development
 
-The distribution depends on the release of Pyjoyment on PyPI, with the lowest
-version that has what it uses, which `uv.lock` pins. A change of Pyjoyment that
-is not released yet would be its Git repository in `[tool.uv.sources]` of
-`pyproject.toml`, until its release, and not a path to the checkout next to
-this one: uv applies the sources of a dependency of Git, so whoever installs
-the distribution from Git would get a subdirectory of this repository that
-does not exist. The tests lay the checkout next to this one over it with
-`--with-editable`, so that they test what is there:
+The distribution depends on the release of Pyjoyment on PyPI. Its lowest
+version is the one that has what the distribution uses, and only `dependencies`
+of `pyproject.toml` names it. A pull request of Renovate that raises it is
+merged when the distribution needs the newer release, and closed otherwise:
+Lock file maintenance moves `uv.lock`, which CI tests with, to the newest
+release either way. A change of Pyjoyment that is not released yet would be its
+Git repository in `[tool.uv.sources]` of `pyproject.toml`, until its release,
+and not a path to the checkout next to this one: uv applies the sources of a
+dependency of Git, so whoever installs the distribution from Git would get a
+subdirectory of this repository that does not exist. The tests lay the checkout
+next to this one over it with `--with-editable`, so that they test what is
+there:
 
 ```sh
 mise exec -- uv sync
