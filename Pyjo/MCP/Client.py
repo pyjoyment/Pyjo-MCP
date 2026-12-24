@@ -61,7 +61,6 @@ import Pyjo.IOLoop.Messages
 import Pyjo.JSON
 import Pyjo.JSON.RPC
 import Pyjo.Promise
-import Pyjo.SSE
 import Pyjo.Transaction.HTTP
 import Pyjo.UserAgent
 import Pyjo.Util
@@ -938,17 +937,6 @@ class Pyjo_MCP_Client(Pyjo.EventEmitter.object):
             return response
         if res.code == 202:
             return None
-
-        # The events that stay in the body of a stream whose Content-Type has parameters, which the parser of the content
-        # does not parse
-        if (res.headers.content_type or '').startswith('text/event-stream'):
-            buffer = bytearray(res.body)
-            while (event := Pyjo.SSE.parse_event(buffer)) is not None:
-                if (message := _message(event)) is None:
-                    continue
-                if _is_response(message, request.get('id')):
-                    return message
-                self.emit('notification', message)
 
         if isinstance(response := res.json(), dict):
             return cast(dict[str, Any], response)
