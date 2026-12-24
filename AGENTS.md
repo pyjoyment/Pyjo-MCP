@@ -121,12 +121,8 @@ requires of a client, with the event `invalid_tool`, which tells why.
 `build_tx` subscribes the event `sse` of the content of the response, as
 `Pyjo.Content` parses the events of a stream and takes them from the body, so
 the response of JSON-RPC among them is kept by the transaction, in a weak
-dictionary, until the response is read. A stream whose `Content-Type` has
-parameters, as `text/event-stream; charset=utf-8` of Starlette, which the
-servers of the SDK of MCP for Python answer with, is not parsed by
-`Pyjo.Content`, which compares the whole header: its events stay in the body,
-which the client parses at the end. Every other message of the
-stream is the event `notification`.
+dictionary, until the response is read. Every other message of the stream is
+the event `notification`.
 
 The transport stdio of the client is its `command`, which `Pyjo.IOLoop.ChildProcess`
 runs at the first request, with `Pyjo.IOLoop.Messages` of lines on its

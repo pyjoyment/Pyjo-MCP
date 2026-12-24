@@ -398,6 +398,18 @@ with subtest('Subscriptions'):
     c.listen_p({}, lambda message: False).then(lambda result=None: results.append(result)).wait()
     is_ok(results[1], None, 'non-blocking, closed by the function')
 
+    # A server whose Content-Type has parameters, as the one of Starlette, and whose stream does not end
+    def acknowledge(c):
+        c.render_later()
+        c.res.headers.content_type = 'text/event-stream; charset=utf-8'
+        message = {'jsonrpc': '2.0', 'method': 'notifications/subscriptions/acknowledged', 'params': {}}
+        c.write_chunk(Pyjo.SSE.build_event({'text': Pyjo.JSON.to_json(message)}))
+
+    messages = []
+    c = client(application(acknowledge))
+    is_ok(c.listen({}, lambda message: messages.append(message['method']) or False), None, 'closed by the function')
+    is_deeply_ok(messages, ['notifications/subscriptions/acknowledged'], 'message of a stream with a charset')
+
     # A server that drops the subscription, and one that does not have it
     def drop(c):
         c.res.headers.content_type = 'text/event-stream'
@@ -474,8 +486,7 @@ with subtest('Notifications'):
 
 
 # Servers that answer with a stream of events, a notification of their own before the response, as Streamable HTTP
-# allows, with a Content-Length or chunked, whose events the user agent parses, or with a Content-Type with parameters,
-# as the one of Starlette, whose events stay in the body
+# allows, with a Content-Length or chunked, or with a Content-Type with parameters, as the one of Starlette
 def streamer(chunked, content_type='text/event-stream'):
     def events(c):
         def respond(response):
@@ -516,6 +527,26 @@ with subtest('Streams of events'):
             ],
             f'notifications, {name}',
         )
+
+    # The events come as they arrive, not at the end of the stream, also with a Content-Type with parameters
+    def slowly(c):
+        id = c.req.json()['id']
+
+        def respond(loop):
+            order.append('response')
+            response = {'jsonrpc': '2.0', 'id': id, 'result': {'tools': []}}
+            c.write_chunk(Pyjo.SSE.build_event({'text': Pyjo.JSON.to_json(response)})).write_chunk(b'')
+
+        c.render_later()
+        c.res.headers.content_type = 'text/event-stream; charset=utf-8'
+        c.write_chunk(Pyjo.SSE.build_event({'text': '{"jsonrpc": "2.0", "method": "notifications/progress"}'}))
+        Pyjo.IOLoop.timer(0.1, respond)
+
+    order = []
+    c = client(application(slowly))
+    c.on('notification', lambda client, message: order.append(message['method']))
+    is_deeply_ok(c.send_request(c.build_request('tools/list'))['result'], {'tools': []}, 'response')
+    is_deeply_ok(order, ['notifications/progress', 'response'], 'notification before the response')
 
 with subtest('Invalid tools'):
     definitions = [
