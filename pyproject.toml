@@ -27,7 +27,7 @@ Documentation = "https://pyjoyment.readthedocs.io/projects/pyjo-mcp/en/stable/"
 [dependency-groups]
 docs = ["sphinx>=9.2.0"]
 # The MCP SDK, whose client t/sdk calls the server with, as an implementation of the specification of its own
-sdk = ["mcp>=2.3.0"]
+sdk = ["mcp>=2.4.1"]
 
 # The documentation is built with Python 3.14 of Read the Docs and 3.15 of the workflow Docs, not with the lowest Python
 # of the distribution, which a new Sphinx may not support, as Sphinx 9.2 does not support 3.12

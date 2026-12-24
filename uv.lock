@@ -827,7 +827,7 @@ requires-dist = [{ name = "pyjoyment", specifier = ">=0.6.0" }]
 
 [package.metadata.requires-dev]
 docs = [{ name = "sphinx", marker = "python_full_version >= '3.14'", specifier = ">=9.2.0" }]
-sdk = [{ name = "mcp", specifier = ">=2.3.0" }]
+sdk = [{ name = "mcp", specifier = ">=2.4.1" }]
 
 [[package]]
 name = "pyjoyment"
