@@ -11,7 +11,7 @@ license = "Artistic-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Piotr Roszatycki", email = "piotr.roszatycki@gmail.com" }]
 requires-python = ">=3.12"
-dependencies = ["Pyjoyment>=0.6.0"]
+dependencies = ["Pyjoyment>=0.7.0"]
 keywords = ["pyjoyment", "mcp", "model-context-protocol"]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
