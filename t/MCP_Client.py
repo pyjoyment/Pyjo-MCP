@@ -559,6 +559,10 @@ with subtest('Invalid tools'):
             'inputSchema': {'type': 'object', 'properties': {'n': {'type': 'number', 'x-mcp-header': 'N'}}},
         },
         {'name': 'plain'},
+        {
+            'name': 'underscore',
+            'inputSchema': {'type': 'object', 'properties': {'u': {'type': 'string', 'x-mcp-header': 'U_V'}}},
+        },
     ]
     listing = application(
         lambda c: c.render(json={'jsonrpc': '2.0', 'id': c.req.json()['id'], 'result': {'tools': definitions}})
@@ -567,8 +571,8 @@ with subtest('Invalid tools'):
     invalid = []
     c.on('invalid_tool', lambda client, definition, e: invalid.append((definition['name'], str(e.message))))
     result = c.list_tools()
-    is_deeply_ok([tool['name'] for tool in result['tools']], ['good', 'plain'], 'invalid tool left out')
-    is_deeply_ok(list(c.tools), ['good', 'plain'], 'tools of the client')
+    is_deeply_ok([tool['name'] for tool in result['tools']], ['good', 'plain', 'underscore'], 'invalid tool left out')
+    is_deeply_ok(list(c.tools), ['good', 'plain', 'underscore'], 'tools of the client')
     is_ok(len(invalid), 1, 'event')
     is_ok(invalid[0][0], 'bad', 'definition')
     like_ok(invalid[0][1], r'x-mcp-header', 'exception')
