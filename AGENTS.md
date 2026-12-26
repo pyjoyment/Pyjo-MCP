@@ -36,7 +36,11 @@ server from a legacy one, `-32603` is `500 Internal Server Error`, and
 `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name` and the `Mcp-Param-{name}` of
 the `x-mcp-header` of a tool, are checked against the body before the
 dispatch, for a request only, as the specification defines no headers of a
-notification. `to_action` does not check `Host` and `Origin`:
+notification. `tool` of the server rejects an `x-mcp-header` with an underscore,
+which the specification allows, as Pyjoyment leaves out such a header over
+HTTP/2, on ASGI and Lambda, and so does nginx, so that each call would fail there
+with a missing header; the check is not in `Pyjo.MCP.Tool`, as a client takes
+such a tool of another server. `to_action` does not check `Host` and `Origin`:
 `Pyjoyment.Plugin.AllowedHosts` does, as the application knows its hosts.
 
 The notifications of a request, as its progress and its log messages, go

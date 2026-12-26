@@ -994,6 +994,11 @@ class Pyjo_MCP_Server(Pyjo.EventEmitter.object):
             def multiply(a: int, b: int) -> int:
                 \"\"\"Multiply two numbers.\"\"\"
                 return a * b
+
+        An ``x-mcp-header`` of its ``inputSchema`` with an underscore, as
+        ``Tenant_Id``, fails with a :mod:`Pyjo.Exception`, as servers leave out
+        such a header, as over HTTP/2 or behind nginx, so ``Tenant-Id`` takes
+        its place. The property itself can have an underscore.
         """
         if callable(name):
             return self._tool(None, name, options)
@@ -1441,7 +1446,16 @@ class Pyjo_MCP_Server(Pyjo.EventEmitter.object):
         return cast(list[_Subscription], subscriptions)
 
     def _tool(self, name: str | None, cb: Callable[..., Any], options: dict[str, Any]) -> Callable[..., Any]:
-        self.tools.append(Tool.new(cb, name=name, **options))
+        tool = Tool.new(cb, name=name, **options)
+        # Servers leave out a header with an underscore, as Pyjoyment does over HTTP/2 and nginx by default, so each call of
+        # the tool would miss it there. A client takes such a tool, as the specification allows the name
+        for header, _, _ in tool.header_params:
+            if '_' in header:
+                raise Pyjo.Exception.new(
+                    f'The x-mcp-header {header} of the tool {tool.name} has an underscore, and servers leave out such a header, '
+                    + f'use {header.replace("_", "-")}'
+                )
+        self.tools.append(tool)
         return cb
 
     def _tools_call(self, context: Context, **params: Any) -> Pyjo.Promise.object:

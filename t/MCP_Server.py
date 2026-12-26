@@ -314,6 +314,21 @@ with subtest('Custom headers from tool parameters'):
     t.mcp_ok('tools/call', {'name': 'execute_sql', 'arguments': arguments}, headers={**headers})
     t.status_is(400).json_is('/error/message', 'Header mismatch: Unexpected Mcp-Param-Limit header')
 
+with subtest('Custom header with an underscore'):
+    other = Pyjo.MCP.Server.new()
+
+    def schema(header):
+        return {'type': 'object', 'properties': {'tenant_id': {'type': 'string', 'x-mcp-header': header}}}
+
+    throws_ok(
+        lambda: other.tool('orders', lambda tenant_id: tenant_id, input_schema=schema('Tenant_Id')),
+        re.compile(r'The x-mcp-header Tenant_Id of the tool orders has an underscore, .* use Tenant-Id'),
+        'header with an underscore',
+    )
+    is_deeply_ok(other.tools, [], 'no tool')
+    other.tool('orders', lambda tenant_id: tenant_id, input_schema=schema('Tenant-Id'))
+    is_deeply_ok(other.tools[0].header_params, [('Tenant-Id', ['tenant_id'], 'string')], 'property with an underscore')
+
 with subtest('Prompts and resources'):
     # A server of its own, with the examples of the specification
     library = Pyjo.MCP.Server.new(name='ExampleServer', version='1.0.0')
